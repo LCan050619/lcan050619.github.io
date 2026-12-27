@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>刘灿 · 年报洞察作品集 | 采购储运 × 电商运营数据分析</title>
+<meta name="description" content="刘灿的个人数据分析作品集：国药一致医药采购储运经营分析看板、三只松鼠电商运营年报数据分析看板。以公开年报为数据母体，零第三方依赖，SQL 实时计算，逐项勾稽，公网可访问。"/>
+<style>
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --surface-2:#f7fafc; --ink:#0d1e2e; --ink-2:#33485d; --muted:#6b7f93;
+  --line:#dfe7ee; --accent:#0e6f7c; --accent-2:#1c4e80; --accent-soft:#e2f1f3; --orange:#a63f19; --orange-soft:#fbece3;
+  --gold:#8a6a1c; --gold-soft:#f8f0dd; --ok:#157a55; --ok-soft:#e5f4ed; --danger:#b42318; --danger-soft:#fdecea;
+  --hero-from:#071a26; --hero-to:#0f3a4a; --shadow:0 14px 36px -20px rgba(12,28,44,.35),0 2px 6px rgba(12,28,44,.05);
+  --radius:18px; --font:"Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",sans-serif;
+  --mono:Consolas,"SFMono-Regular","Cascadia Code","Courier New",monospace;
+}
+[data-theme="dark"]{
+  --bg:#08111b; --surface:#101e2e; --surface-2:#142536; --ink:#e9f1f8; --ink-2:#b9c8d7; --muted:#8599ad;
+  --line:#1d3246; --accent:#3fb3bf; --accent-2:#6aa9dd; --accent-soft:#0e3038; --orange:#e98f52; --orange-soft:#331b0e;
+  --gold:#dcb65e; --gold-soft:#2c2413; --ok:#55c493; --ok-soft:#0f2c21; --danger:#f27b6f; --danger-soft:#33150f;
+  --hero-from:#050e16; --hero-to:#0a2531; --shadow:0 18px 40px -22px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.brand i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;color:#04222a;background:linear-gradient(135deg,#43c6d4,#147d8c)}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{color:var(--ink-2);padding:6px 12px;border-radius:8px;font-size:13.5px;font-weight:600}
+.top nav a:hover{background:var(--surface);text-decoration:none;color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;font-weight:700;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);text-decoration:none;box-shadow:var(--shadow)}
+.btn.solid{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent;color:#fff}
+.btn.orange{background:linear-gradient(135deg,#c2571d,#8a3416);border-color:transparent;color:#fff}
+.btn.ghost{background:transparent}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
+.icon-btn svg{width:16px;height:16px}
+/* 首屏 */
+.hero{margin-top:22px;border-radius:24px;overflow:hidden;color:#eaf4fa;background:
+  radial-gradient(900px 420px at 92% 6%,rgba(255,190,120,.18),transparent 60%),
+  radial-gradient(700px 380px at 4% 98%,rgba(60,180,200,.22),transparent 62%),
+  linear-gradient(140deg,var(--hero-from),var(--hero-to));box-shadow:var(--shadow);position:relative}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:20px 20px;opacity:.5;-webkit-mask-image:linear-gradient(160deg,#000,transparent 62%);mask-image:linear-gradient(160deg,#000,transparent 62%)}
+.hero-in{position:relative;z-index:1;padding:46px 46px 38px;display:grid;grid-template-columns:1.3fr .7fr;gap:34px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;font-weight:700;color:#8fdae2;text-transform:uppercase}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#43c6d4;box-shadow:0 0 0 4px rgba(67,198,212,.18)}
+.hero h1{font-size:34px;line-height:1.32;margin:14px 0 14px;letter-spacing:-.5px;font-weight:800;text-wrap:balance}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ffd08a,#ff9f5a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{margin:0 0 20px;color:#c7dbe8;font-size:15px;line-height:1.85;max-width:640px}
+.hero p.lead b{color:#fff}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.hero .btn.ghost{color:#dbeaf4;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.hero .btn.ghost:hover{background:rgba(255,255,255,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#d7e7f2;font-weight:600}
+.hero-side{border-radius:16px;padding:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.hero-side h4{margin:0 0 12px;font-size:12px;letter-spacing:.12em;color:#8fdae2;font-weight:700}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08)}
+.kv b{display:block;font-size:21px;line-height:1.25;color:#fff}
+.kv span{font-size:11.5px;color:#a9c2d3}
+.thesis{margin:12px 0 0;font-size:12.5px;color:#b9d0e0;line-height:1.75}
+/* 数据条 */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0 8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:23px;line-height:1.2;color:var(--ink)}
+.stat b small{font-size:12px;color:var(--muted);font-weight:600;margin-left:2px}
+.stat span{font-size:12px;color:var(--muted)}
+/* 区块 */
+section{padding:44px 0 6px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+.sec-no{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:6px}
+.sec-head h2{margin:0;font-size:23px;letter-spacing:-.2px}
+.sec-head p{margin:0;color:var(--muted);font-size:13.5px}
+/* 项目卡 */
+.project{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px}
+.project .shot{position:relative;background:#0a1622;display:block;border-bottom:1px solid var(--line)}
+.project .shot img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.project .shot .go{position:absolute;right:14px;bottom:14px;background:rgba(6,18,28,.82);color:#fff;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.18)}
+.project .body{padding:24px 26px 22px;display:grid;grid-template-columns:1.15fr .85fr;gap:26px}
+.ptag{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:6px;margin-bottom:10px}
+.ptag.pharma{background:var(--accent-soft);color:var(--accent)}
+.ptag.ecom{background:var(--orange-soft);color:var(--orange)}
+.project h3{margin:0 0 6px;font-size:21px;letter-spacing:-.2px}
+.project .sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.project p{margin:0 0 12px;color:var(--ink-2);font-size:14px;line-height:1.85}
+.project p b{color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 16px}
+.metrics div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.metrics b{display:block;font-size:16.5px;line-height:1.3}
+.metrics b.dn{color:var(--danger)} .metrics b.up{color:var(--ok)}
+.metrics span{font-size:11px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tag{font-size:11.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink-2);background:var(--surface-2);font-weight:600}
+.facts{list-style:none;margin:0 0 16px;padding:0}
+.facts li{position:relative;padding:7px 0 7px 20px;font-size:13.5px;color:var(--ink-2);border-bottom:1px dashed var(--line)}
+.facts li:last-child{border-bottom:0}
+.facts li::before{content:"";position:absolute;left:2px;top:15px;width:7px;height:7px;border-radius:2px;background:var(--accent);transform:rotate(45deg)}
+.project.ecom .facts li::before{background:var(--orange)}
+.facts b{color:var(--ink)}
+.facts .hl{color:var(--accent);font-weight:700}
+.project.ecom .facts .hl{color:var(--orange)}
+.actions{display:flex;flex-wrap:wrap;gap:9px}
+.meta-line{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:12px}
+/* 方法 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.step .n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+.step h4{margin:6px 0 8px;font-size:15px}
+.step p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.8}
+.refs{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.refs h4{margin:0 0 6px;font-size:14px}
+.refs p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.95}
+.refs code{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;margin:0 2px;white-space:nowrap}
+/* 关于 */
+.about{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.25fr .75fr;gap:28px}
+.about h3{margin:0 0 8px;font-size:19px}
+.about p{margin:0 0 10px;font-size:14px;color:var(--ink-2);line-height:1.9}
+.about p b{color:var(--ink)}
+.about-side{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.about-side h4{margin:0 0 8px;font-size:12.5px;letter-spacing:.08em;color:var(--muted)}
+.about-side ul{list-style:none;margin:0 0 12px;padding:0}
+.about-side li{font-size:13px;padding:4px 0;color:var(--ink-2);border-bottom:1px dashed var(--line)}
+.about-side li:last-child{border-bottom:0}
+.about-side li b{color:var(--ink)}
+footer{margin-top:34px;border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:12.5px;line-height:1.9}
+footer b{color:var(--ink-2)}
+@media (max-width:960px){
+  .hero-in,.project .body,.about{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .hero h1{font-size:30px}
+  .hero-in{padding:32px 26px}
+}
+@media (max-width:620px){
+  .top nav{display:none}
+  .steps{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr 1fr}
+}
+@media print{.top,.hero-cta,.actions{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><i>LC</i><span>刘灿 · 年报洞察作品集</span></a>
+    <nav>
+      <a href="#projects">项目</a>
+      <a href="#method">方法与工作流</a>
+      <a href="#about">关于我</a>
+      <a href="https://github.com/LCan050619" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button class="icon-btn" id="theme" aria-label="切换深浅色主题" title="切换深浅色主题">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero" style="padding:0">
+    <div class="hero-in">
+      <div>
+        <span class="eyebrow">Portfolio · 2027 届 · 合肥大学 · 智能科学与技术</span>
+        <h1>把公开年报，做成<em>能给业务用</em>的决策看板</h1>
+        <p class="lead">两个<b>零第三方运行时依赖</b>、可一键复现、已发布到公网的年报分析作品：一份面向<b>医药采购与仓储储运</b>（国药一致 000028），一份面向<b>电商运营与商品渠道</b>（三只松鼠 300783）。页面上的每个数字都由 SQL 在 SQLite 中实时计算，并逐项与年报原文勾稽。</p>
+        <div class="hero-cta">
+          <a class="btn gh" style="background:#fff;color:#04222a;border-color:transparent" href="https://lcan050619.github.io/pharma-procurement-logistics-dashboard/" target="_blank" rel="noopener">在线访问 · 医药采购储运看板 ↗</a>
+          <a class="btn gh" style="background:#ffd08a;color:#2b1206;border-color:transparent" href="https://lcan050619.github.io/ecommerce-annual-report-dashboard/" target="_blank" rel="noopener">在线访问 · 电商运营看板 ↗</a>
+          <a class="btn ghost" href="https://github.com/LCan050619" target="_blank" rel="noopener">GitHub 主页</a>
+        </div>
+        <div class="chips">
+          <span class="chip">采购</span><span class="chip">仓储储运</span><span class="chip">供应链</span>
+          <span class="chip">电商运营</span><span class="chip">项目助理</span>
+          <span class="chip">SQL · Python · 数据分析</span>
+        </div>
+      </div>
+      <aside class="hero-side">
+        <h4>作品速览</h4>
+        <div class="kv">
+          <div><b>2</b><span>在线可访问看板</span></div>
+          <div><b>60</b><span>条业务 SQL（另 2 条溯源）</span></div>
+          <div><b>48/48</b><span>勾稽校验全部通过</span></div>
+          <div><b>33</b><span>张数据表（19 + 14）</span></div>
+        </div>
+        <p class="thesis">同一套方法、两种业务语境：<b>医药是“利润—库存—现金”的营运资金链条</b>，<b>电商是“平台—品类—费用”的利润弹性结构</b>。看板先回答“发生了什么”，再给出“该谁做什么”。</p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b>62<small>条</small></b><span>SQL 题库（业务 60 + 溯源 2）</span></div>
+    <div class="stat"><b>48<small>项</small></b><span>勾稽校验全部通过（32 + 16）</span></div>
+    <div class="stat"><b>63<small>个</small></b><span>自动化测试全部通过（32 + 31）</span></div>
+    <div class="stat"><b>15<small>个</small></b><span>视图页面 · 含高管摘要与数据工作台</span></div>
+    <div class="stat"><b>0<small>依赖</small></b><span>Python 标准库 + 原生 JS + 本地 ECharts</span></div>
+  </div>
+
+  <section id="projects">
+    <div class="sec-head"><span class="sec-no">01</span><h2>项目作品</h2><p>两份年报，两条分析主线，同一套工程标准</p></div>
+
+    <!-- 项目一：医药 -->
+    <article class="project pharma">
+      <a class="shot" href="https://lcan050619.github.io/pharma-procurement-logistics-dashboard/" target="_blank" rel="noopener">
+        <img src="assets/pharma-brief.png" alt="医药采购储运流程与经营分析看板 · 高管摘要页截图" loading="lazy"/>
+        <span class="go">打开在线看板 ↗</span>
+      </a>
+      <div class="body">
+        <div>
+          <span class="ptag pharma">项目一 · 医药采购 / 仓储储运</span>
+          <h3>医药采购储运流程与经营分析看板</h3>
+          <p class="sub">数据母体：国药一致（000028）2025 年年度报告 · 流程知识库：OpenBoxes / OpenLMIS 笔记</p>
+          <p>把医药流通企业的“<b>采购 — 仓储 — 物流 — 门店 — 现金</b>”串成一条链：用杜邦分解与利润桥解释利润从哪里来，用库存周转、营运资金与季度现金流解释钱被谁占用，再回到采购与储运的日常动作（FEFO、安全库存、到货准确率、POD 签收）。</p>
+          <div class="metrics">
+            <div><span>营业收入</span><b>734.16 亿</b><span>同比 -1.29%</span></div>
+            <div><span>归母净利润</span><b class="up">11.36 亿</b><span>同比 +76.80%</span></div>
+            <div><span>经营现金流</span><b class="dn">16.39 亿</b><span>同比 -49.91%</span></div>
+          </div>
+          <div class="tags">
+            <span class="tag">高管摘要 · 六条信号</span><span class="tag">杜邦分解</span><span class="tag">百分比利润表</span>
+            <span class="tag">利润变动桥</span><span class="tag">现金流与营运资金</span><span class="tag">库存周转与采购强度</span>
+            <span class="tag">物流网络效率</span><span class="tag">门店效率排名</span><span class="tag">五维评分</span>
+            <span class="tag">情景推演</span><span class="tag">数据质量中心</span><span class="tag">SQL 题库</span>
+          </div>
+        </div>
+        <div>
+          <ul class="facts">
+            <li><b>利润修复的真相：</b>归母 +76.80% 主要来自<b>少提减值与压费用</b>（费用额 -6.48 亿元、费用率 9.01% → 8.24%），经营利润代理 17.89 亿元（占收入 <b>2.44%</b>），归母净利率仅 1.55%。</li>
+            <li><b>利润在表内，钱在表外：</b>OCF 16.39 亿元（-49.91%），仅覆盖归母 <b>1.44 倍</b>（2024 年 5.09 倍）；应收 +21.62 亿、存货 +7.15 亿、应付 +8.00 亿，营运资金多占用 <b>20.77 亿元</b>。</li>
+            <li><b>仓储与物流：</b>存货周转 42.6 天、存货 81.22 亿元（+9.51%）快于营收增速；零售 33 个物流节点、年物流费用 <b>2.49 亿元</b>（占零售收入 1.14%），自管节点占 63.6%。</li>
+            <li><b>采购与渠道：</b>公司前五供应商仅占采购额 <b>7.76%</b>（反推采购总额约 640 亿元），集中度低、议价靠规模；零售端闭店率 20.48%，西北单店年产出 448.2 万元居首。</li>
+          </ul>
+          <div class="actions">
+            <a class="btn solid" href="https://lcan050619.github.io/pharma-procurement-logistics-dashboard/" target="_blank" rel="noopener">在线访问看板 ↗</a>
+            <a class="btn" href="https://github.com/LCan050619/pharma-procurement-logistics-dashboard" target="_blank" rel="noopener">源码仓库 ↗</a>
+          </div>
+          <div class="meta-line">8 个视图 · 32 条业务 SQL + 1 条溯源 · 32/32 勾稽 · 19 张数据表 · 32 项测试通过</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 项目二：电商 -->
+    <article class="project ecom">
+      <a class="shot" href="https://lcan050619.github.io/ecommerce-annual-report-dashboard/" target="_blank" rel="noopener">
+        <img src="assets/ecom-brief.png" alt="电商运营年报数据分析看板 · 高管摘要页截图" loading="lazy"/>
+        <span class="go">打开在线看板 ↗</span>
+      </a>
+      <div class="body">
+        <div>
+          <span class="ptag ecom">项目二 · 电商运营 / 商品与渠道</span>
+          <h3>电商运营年报数据分析看板</h3>
+          <p class="sub">数据母体：三只松鼠（300783）2025 年年度报告</p>
+          <p>围绕电商运营的核心矛盾“<b>百亿营收守住了，利润却被费用吞掉</b>”：先拆费用桥与利润含金量，再看平台集中度、品类增长归因、经销商健康度与季度季节性，最后用五维评分与情景推演回答“2026 年该把力气花在哪”。</p>
+          <div class="metrics">
+            <div><span>营业收入</span><b>101.89 亿</b><span>同比 -4.08%</span></div>
+            <div><span>归母净利润</span><b class="dn">1.55 亿</b><span>同比 -61.90%</span></div>
+            <div><span>扣非净利润</span><b class="dn">0.49 亿</b><span>同比 -84.53%</span></div>
+          </div>
+          <div class="tags">
+            <span class="tag">高管摘要 · 六条信号</span><span class="tag">杜邦分解</span><span class="tag">百分比利润表</span>
+            <span class="tag">利润变动桥</span><span class="tag">费用增加拆解</span><span class="tag">利润含金量</span>
+            <span class="tag">存货桥</span><span class="tag">平台集中度 HHI</span><span class="tag">品类增长归因</span>
+            <span class="tag">经销商健康度</span><span class="tag">五维评分</span><span class="tag">情景推演</span>
+          </div>
+        </div>
+        <div>
+          <ul class="facts">
+            <li><b>利润塌方在费用端：</b>毛利率 24.42% 还升了 0.17pct，但期间费用多花 <b>2.28 亿元</b>（+10.76%），费用率 20.00% → 23.09%；销售费用率 <b>19.74%</b>（+2.16pct）、管理费用 +35.45%。</li>
+            <li><b>含金量告急：</b>扣非仅 <b>0.49 亿元</b>，扣非/归母 31.80%；政府补助 <b>1.01 亿元</b>，相当于归母净利润的 64.76%；ROE 由 15.18% 降至 5.39%。</li>
+            <li><b>结构与集中度：</b>线上贡献 <b>82.14%</b> 毛利；前五大客户 54.02%，抖音 / 淘天系 / 京东系三大平台合计 54.02%（局部 HHI 1,002.41）；线下经销商净减 180 家，门店仅占线下收入 11.58%。</li>
+            <li><b>增长接力与去库存：</b>坚果 -10.12% 拖累营收 125.41%，烘焙 +25.97%、肉制品 +14.53% 合计对冲降幅 <b>143.4%</b>；存货 20.83 → 17.84 亿元（-14.37%），周转 90.4 天。</li>
+          </ul>
+          <div class="actions">
+            <a class="btn orange" href="https://lcan050619.github.io/ecommerce-annual-report-dashboard/" target="_blank" rel="noopener">在线访问看板 ↗</a>
+            <a class="btn" href="https://github.com/LCan050619/ecommerce-annual-report-dashboard" target="_blank" rel="noopener">源码仓库 ↗</a>
+          </div>
+          <div class="meta-line">7 个视图 · 28 条业务 SQL + 1 条溯源 · 16/16 勾稽 · 14 张数据表 · 31 项测试通过</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="method">
+    <div class="sec-head"><span class="sec-no">02</span><h2>方法与工作流</h2><p>从年报原文到可访问的决策看板，每一步都可复现、可核验</p></div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">STEP 01</div>
+        <h4>数据母体与治理</h4>
+        <p>公开年报 PDF → 逐表摘录为原始 CSV（保留来源页码与检索日期）→ SQLite 建库；用勾稽校验（分部合计 = 合并、季度合计 = 年度、复算毛利率 = 披露值）确保同一指标在任何维度下都能对上。</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 02</div>
+        <h4>分析框架</h4>
+        <p>杜邦分解、简化百分比利润表、利润变动桥、现金流与利润含金量、存货与营运资金、集中度 HHI、品类增长归因、费用效率、五维经营质量评分、情景推演与敏感性弹性。</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 03</div>
+        <h4>决策型产品</h4>
+        <p>按“结论先行”组织：高管摘要的信号面板（高危 / 警示 / 关注 / 积极）+ 证据 + 建议动作 + 主责角色 + 跟踪指标；指标字典统一口径；SQL 题库支持面试自测；命令面板 Ctrl+K 直达任意页面。</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 04</div>
+        <h4>工程与交付</h4>
+        <p>Python 3 标准库 HTTP 服务 + SQLite 实时计算 + 原生 JS + 本地 Apache ECharts；<code>build_static.py</code> 一键导出静态站到 <code>docs/</code>，GitHub Pages 发布；自动化测试覆盖数据、SQL、接口与静态导出。</p>
+      </div>
+    </div>
+    <div class="refs">
+      <h4>开源资料与行业方法参考</h4>
+      <p>
+        <b>决策型仪表盘：</b><code>Stephen Few · Information Dashboard Design</code>（一屏结论、阈值预警、减少装饰）·
+        <b>透明财务公式：</b><code>FinanceToolkit</code>（杜邦、现金流质量、比率可追溯）·
+        <b>开源 BI 与指标治理：</b><code>Metabase</code> <code>Apache Superset</code> <code>Lightdash</code> <code>Evidence</code> <code>Rill</code>（指标即代码、SQL 透明可查）·
+        <b>医药采购储运流程：</b><code>OpenBoxes</code> <code>OpenLMIS</code>（收货、上架、FEFO、盘点、召回、POD）·
+        <b>可视化：</b><code>Apache ECharts</code>（本地资源、零 CDN 依赖）
+      </p>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head"><span class="sec-no">03</span><h2>关于我</h2><p>求职方向：采购 / 仓储储运 / 供应链 / 电商运营 / 项目助理</p></div>
+    <div class="about">
+      <div>
+        <h3>刘灿 · 合肥大学 · 智能科学与技术 · 2027 届</h3>
+        <p>我用公开年报做数据分析练习，但不止步于“画出图”：每个项目都要能回答三个问题——<b>数据可不可信</b>（逐项勾稽、标注出处）、<b>结论有没有用</b>（从报表到采购、仓储、渠道的具体动作）、<b>别人能不能自己看</b>（公网可访问、手机上也能读、能打印成一页纸）。</p>
+        <p>医药项目让我理解了<b>采购—仓储—物流—现金</b>的联动：库存涨得比营收快、应收和存货一起占用现金、物流节点密度决定履约成本；电商项目让我理解了<b>平台流量—费用投放—毛利结构</b>的传导：毛利率不是问题，费用率才是。这些正是采购、储运与运营岗位每天要面对的权衡。</p>
+        <p>下一步，我希望进入医药流通企业的采购或储运部门（如国药前景采购部 / 储运部），把看板里的方法用到真实的缺货率、周转天数、到货及时率、供应商集中度与仓储效率管理里。</p>
+      </div>
+      <aside class="about-side">
+        <h4>能力标签</h4>
+        <ul>
+          <li><b>数据分析：</b>SQL（SQLite 窗口函数 / CTE）、Python、Excel</li>
+          <li><b>分析框架：</b>杜邦分解、利润桥、现金循环、HHI、情景推演</li>
+          <li><b>业务理解：</b>采购与供应商、仓储与 FEFO、物流网络、电商平台与品类</li>
+          <li><b>产品与工程：</b>原生 HTML/CSS/JS、ECharts、Git、GitHub Pages</li>
+        </ul>
+        <h4>联系方式</h4>
+        <ul>
+          <li><b>GitHub：</b><a href="https://github.com/LCan050619" target="_blank" rel="noopener">github.com/LCan050619</a></li>
+          <li><b>在线作品：</b><a href="https://lcan050619.github.io/" target="_blank" rel="noopener">lcan050619.github.io</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <footer>
+    <b>数据声明</b>：本页展示的两个看板均以相关上市公司公开披露的 2025 年年度报告为数据母体，作为采购、储运与电商运营分析的学习型测试数据；页面中的全部指标均为公开数据或由其直接推导的比率，不包含任何内部数据，不代表相关公司观点，不构成任何投资建议。<br/>
+    © 2026 刘灿 · 静态站点由 GitHub Pages 托管 · 与两个看板采用同一套设计语言（浅色 / 深色双主题）。
+  </footer>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var saved = localStorage.getItem("hub-theme");
+  if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+    root.setAttribute("data-theme", "dark");
+  }
+  document.getElementById("theme").addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("hub-theme", next);
+    var path = next === "dark"
+      ? "M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"
+      : "M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z";
+    this.querySelector("svg").innerHTML = next === "dark" ? '<circle cx="8" cy="8" r="3"/><path d="' + path + '"/>' : '<path d="' + path + '"/>';
+  });
+})();
+</script>
+</body>
+</html>
